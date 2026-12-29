@@ -1,0 +1,613 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>MCP — Agent Control of Telegram Bots | xbotz-agent</title><link rel="canonical" href="https://xi-agents.github.io/xbotz-agent/docs/mcp/"/><link rel="sitemap" href="/xbotz-agent/sitemap-index.xml"/><link rel="shortcut icon" href="/xbotz-agent/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.18.2"/><meta name="generator" content="Starlight v0.37.7"/><meta property="og:title" content="MCP — Agent Control of Telegram Bots"/><meta property="og:type" content="article"/><meta property="og:url" content="https://xi-agents.github.io/xbotz-agent/docs/mcp/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Skill, MCP and events-webhook docs for external agents driving a running xbotz server."/><meta property="og:site_name" content="xbotz-agent"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Skill, MCP and events-webhook docs for external agents driving a running xbotz server."/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><link rel="stylesheet" href="/xbotz-agent/_astro/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/xbotz-agent/_astro/index.D-Ku3wUz.css"><script type="module" src="/xbotz-agent/_astro/page.B1D-nYk3.js"></script></head> <body class="astro-bguv2lll"> <a href="#_top" class="astro-7q3lir66">Skip to content</a>  <div class="page sl-flex astro-vrdttmbt"> <header class="header astro-vrdttmbt"><div class="header astro-kmkmnagf"> <div class="title-wrapper sl-flex astro-kmkmnagf"> <a href="/xbotz-agent/" class="site-title sl-flex astro-m46x6ez3">  <span class="astro-m46x6ez3" translate="no"> xbotz-agent </span> </a>  </div> <div class="sl-flex print:hidden astro-kmkmnagf"> <site-search class="astro-kmkmnagf astro-v37mnknz" data-translations="{&#34;placeholder&#34;:&#34;Search&#34;}"> <button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" class="astro-v37mnknz"> <svg aria-hidden="true" class="astro-v37mnknz astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg> <span class="sl-hidden md:sl-block astro-v37mnknz" aria-hidden="true">Search</span> <kbd class="sl-hidden md:sl-flex astro-v37mnknz" style="display: none;"> <kbd class="astro-v37mnknz">Ctrl</kbd><kbd class="astro-v37mnknz">K</kbd> </kbd> </button> <dialog style="padding:0" aria-label="Search" class="astro-v37mnknz"> <div class="dialog-frame sl-flex astro-v37mnknz">  <button data-close-modal class="sl-flex md:sl-hidden astro-v37mnknz"> Cancel </button> <div class="search-container astro-v37mnknz"> <div id="starlight__search" class="astro-v37mnknz"></div> </div> </div> </dialog> </site-search>  <script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script> <script type="module" src="/xbotz-agent/_astro/Search.astro_astro_type_script_index_0_lang.DECGy3xM.js"></script>   </div> <div class="sl-hidden md:sl-flex print:hidden right-group astro-kmkmnagf"> <div class="sl-flex social-icons astro-kmkmnagf"> <a href="https://github.com/xi-agents/xbotz-agent" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">GitHub</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">Dark</option><option value="light" class="astro-4yphtoen">Light</option><option value="auto" selected class="astro-4yphtoen">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div> </div> </header> <nav class="sidebar print:hidden astro-vrdttmbt" aria-label="Main"> <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="1i5d5q2" class="astro-kku4brbg"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/xbotz-agent/skill/" class="large astro-3ii7xxms"> <span class="astro-3ii7xxms">Skill</span>  </a> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">MCP</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/xbotz-agent/docs/mcp/" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Overview</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/xbotz-agent/docs/mcp/config/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Bot Config</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/xbotz-agent/docs/mcp/webhook/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Events Webhook</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <a href="/xbotz-agent/docs/architecture/events-receiver/" class="large astro-3ii7xxms"> <span class="astro-3ii7xxms">Events Receiver</span>  </a> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="social-icons astro-wu23bvmt"> <a href="https://github.com/xi-agents/xbotz-agent" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">GitHub</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">Dark</option><option value="light" class="astro-4yphtoen">Light</option><option value="auto" selected class="astro-4yphtoen">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script>   </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container print:hidden astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <script type="module" src="/xbotz-agent/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.hwBsy0Mo.js"></script><script type="module" src="/xbotz-agent/_astro/TableOfContents.astro_astro_type_script_index_0_lang.FuRcXuRY.js"></script><div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><span class="toggle sl-flex astro-doynk5tl">On this page<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#naming--tools-mirror-kurigram" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Naming — tools mirror Kurigram</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#identity-binding--the-api-key-is-the-user-plus-a-scope" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Identity binding — the API key IS the user, plus a scope</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#scopes" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">Scopes</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#menus--mcp-and-webhook" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Menus — /mcp and /webhook</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#what-works-for-a-bot--live-matrix-2026-12-11" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">What works for a bot — live matrix (2026-12-11)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#errors-are-signals" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Errors are signals</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#rate-limit--token-bucket-per-user" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Rate limit — token bucket per user</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#observability--what-the-mcp-menu-shows" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Observability — what the /mcp menu shows</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#how-the-agent-works-with-a-bot" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">How the agent works with a bot</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#tools" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Tools</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#transport" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Transport</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#media-sends" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Media sends</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#moderation" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Moderation</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#naming--tools-mirror-kurigram" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Naming — tools mirror Kurigram</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#identity-binding--the-api-key-is-the-user-plus-a-scope" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Identity binding — the API key IS the user, plus a scope</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#scopes" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">Scopes</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#menus--mcp-and-webhook" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Menus — /mcp and /webhook</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#what-works-for-a-bot--live-matrix-2026-12-11" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">What works for a bot — live matrix (2026-12-11)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#errors-are-signals" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Errors are signals</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#rate-limit--token-bucket-per-user" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Rate limit — token bucket per user</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#observability--what-the-mcp-menu-shows" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Observability — what the /mcp menu shows</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#how-the-agent-works-with-a-bot" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">How the agent works with a bot</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#tools" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Tools</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#transport" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Transport</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#media-sends" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Media sends</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#moderation" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Moderation</span> </a>  </li> </ul> </nav></starlight-toc></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body class="astro-bguv2lll" lang="en" dir="ltr">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <h1 id="_top" class="astro-j6tvhyss">MCP — Agent Control of Telegram Bots</h1>  </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <blockquote>
+<p><strong>Status: implemented.</strong> Verified live 2026-12-12. The 42 tools below are registered and callable.</p>
+</blockquote>
+<p>xbotz exposes an MCP (Model Context Protocol) server so an agent can control the owner’s Telegram bots — send and read messages, list chats, and update webhook config — without holding the MTProto session. The webhook is the ears (push); MCP is the hands (control). Together they give the agent the same effective control as holding the account.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="naming--tools-mirror-kurigram">Naming — tools mirror Kurigram</h2><a class="sl-anchor-link" href="#naming--tools-mirror-kurigram"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Naming — tools mirror Kurigram”</span></a></div>
+<p>Tool names are the same as the Kurigram Client method names, so using MCP is calling the same function you would call in Kurigram code. This is deliberate: anyone who knows Pyrogram/Kurigram already knows the MCP surface.</p>
+<table>
+<thead>
+<tr>
+<th>MCP tool</th>
+<th>Kurigram method it calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">send_message</code></td>
+<td><code dir="auto">Client.send_message</code></td>
+</tr>
+<tr>
+<td><code dir="auto">get_messages</code></td>
+<td><code dir="auto">Client.get_messages</code></td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_history</code></td>
+<td><code dir="auto">Client.get_chat_history</code></td>
+</tr>
+<tr>
+<td><code dir="auto">list_chats</code></td>
+<td><code dir="auto">Client.get_dialogs</code></td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_info</code></td>
+<td><code dir="auto">Client.get_chat</code></td>
+</tr>
+<tr>
+<td><code dir="auto">get_bot_info</code></td>
+<td>client identity + webhook status (no Telegram call)</td>
+</tr>
+<tr>
+<td><code dir="auto">list_bots</code></td>
+<td>xbotz ownership (no Telegram call)</td>
+</tr>
+<tr>
+<td><code dir="auto">bot_config_get</code> / <code dir="auto">bot_config_update</code></td>
+<td>xbotz owner config (no Telegram call)</td>
+</tr>
+<tr>
+<td><code dir="auto">edit_message_text</code></td>
+<td><code dir="auto">Client.edit_message_text</code></td>
+</tr>
+<tr>
+<td><code dir="auto">edit_message_caption</code></td>
+<td><code dir="auto">Client.edit_message_caption</code></td>
+</tr>
+<tr>
+<td><code dir="auto">edit_message_reply_markup</code></td>
+<td><code dir="auto">Client.edit_message_reply_markup</code></td>
+</tr>
+<tr>
+<td><code dir="auto">delete_messages</code></td>
+<td><code dir="auto">Client.delete_messages</code></td>
+</tr>
+<tr>
+<td><code dir="auto">forward_messages</code></td>
+<td><code dir="auto">Client.forward_messages</code></td>
+</tr>
+<tr>
+<td><code dir="auto">copy_message</code></td>
+<td><code dir="auto">Client.copy_message</code></td>
+</tr>
+<tr>
+<td><code dir="auto">pin_chat_message</code></td>
+<td><code dir="auto">Client.pin_chat_message</code></td>
+</tr>
+<tr>
+<td><code dir="auto">unpin_chat_message</code></td>
+<td><code dir="auto">Client.unpin_chat_message</code></td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_member</code></td>
+<td><code dir="auto">Client.get_chat_member</code></td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_members_count</code></td>
+<td><code dir="auto">Client.get_chat_members_count</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_chat_action</code></td>
+<td><code dir="auto">Client.send_chat_action</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_photo</code></td>
+<td><code dir="auto">Client.send_photo</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_document</code></td>
+<td><code dir="auto">Client.send_document</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_video</code></td>
+<td><code dir="auto">Client.send_video</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_audio</code></td>
+<td><code dir="auto">Client.send_audio</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_animation</code></td>
+<td><code dir="auto">Client.send_animation</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_voice</code></td>
+<td><code dir="auto">Client.send_voice</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_video_note</code></td>
+<td><code dir="auto">Client.send_video_note</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_sticker</code></td>
+<td><code dir="auto">Client.send_sticker</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_poll</code></td>
+<td><code dir="auto">Client.send_poll</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_location</code></td>
+<td><code dir="auto">Client.send_location</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_venue</code></td>
+<td><code dir="auto">Client.send_venue</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_contact</code></td>
+<td><code dir="auto">Client.send_contact</code></td>
+</tr>
+<tr>
+<td><code dir="auto">send_dice</code></td>
+<td><code dir="auto">Client.send_dice</code></td>
+</tr>
+<tr>
+<td><code dir="auto">ban_chat_member</code></td>
+<td><code dir="auto">Client.ban_chat_member</code></td>
+</tr>
+<tr>
+<td><code dir="auto">unban_chat_member</code></td>
+<td><code dir="auto">Client.unban_chat_member</code></td>
+</tr>
+<tr>
+<td><code dir="auto">restrict_chat_member</code></td>
+<td><code dir="auto">Client.restrict_chat_member</code></td>
+</tr>
+<tr>
+<td><code dir="auto">promote_chat_member</code></td>
+<td><code dir="auto">Client.promote_chat_member</code></td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_title</code></td>
+<td><code dir="auto">Client.set_chat_title</code></td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_description</code></td>
+<td><code dir="auto">Client.set_chat_description</code></td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_photo</code></td>
+<td><code dir="auto">Client.set_chat_photo</code></td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_permissions</code></td>
+<td><code dir="auto">Client.set_chat_permissions</code></td>
+</tr>
+<tr>
+<td><code dir="auto">delete_chat_photo</code></td>
+<td><code dir="auto">Client.delete_chat_photo</code></td>
+</tr>
+</tbody>
+</table>
+<p>Reference for the full method surface: <a href="https://docs.kurigram.dev/api/methods/">Kurigram API methods</a> (Client methods) and <a href="https://docs.kurigram.dev/api/bound-methods/">Kurigram bound methods</a> (operations on a Message/Chat you already hold — reply, edit, delete, forward, react, pin — which take explicit IDs and are the model for future tools).</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="identity-binding--the-api-key-is-the-user-plus-a-scope">Identity binding — the API key IS the user, plus a scope</h2><a class="sl-anchor-link" href="#identity-binding--the-api-key-is-the-user-plus-a-scope"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Identity binding — the API key IS the user, plus a scope”</span></a></div>
+<p>Each user creates <strong>API keys</strong> — one per agent/use-case — in the <code dir="auto">/mcp</code> menu (🔑 API Keys), choosing the scopes each key carries (<code dir="auto">full</code> = every tool, chosen consciously like any other scope). The agent installs the MCP with whichever key it was given; a narrow key leaked is revoked without touching the others. A user with no keys yet is prompted to create the first one — nothing is auto-generated.</p>
+<ul>
+<li>The server authenticates the key on every request (<code dir="auto">Authorization: Bearer &#x3C;key></code>) and resolves it server-side to exactly one user plus that key’s scope and optional bot allowlist.</li>
+<li>Every tool except <code dir="auto">list_bots</code> takes a <code dir="auto">bot_id</code> selector: the agent picks one of the key owner’s bots per call. The selector is ownership-checked per call — a caller can never drive a bot another user owns. A key may additionally carry a <strong>bot allowlist</strong>: bots outside it are “unknown” to that key, and <code dir="auto">list_bots</code> only lists allowed bots.</li>
+<li><strong>Missing or unknown <code dir="auto">bot_id</code> is an error listing the available bots</strong> — never a guess, never a fan-out. A user with exactly one (allowed) bot needs no selector. <code dir="auto">list_bots</code> is the discovery tool (bot_id, username if present, MCP-enabled, connected).</li>
+<li><strong>Per-bot kill switch:</strong> each bot has a switch in the <code dir="auto">/mcp</code> menu (a bot never toggled is enabled). A bot whose switch is off cannot be driven by any of the owner’s keys — the call errors naming the disabled bot, not a blind 401. The owner switch (<strong>MCP access</strong> in the <code dir="auto">/mcp</code> menu header) disables <strong>all</strong> of the user’s keys at once; each key also has its own enable/disable and can be revoked individually without touching the others.</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="scopes">Scopes</h3><a class="sl-anchor-link" href="#scopes"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Scopes”</span></a></div>
+<p>Scope is per key, not per bot. Creating a key is a <strong>multi-select</strong>: toggle any combination of scopes, then confirm. Tiers are cumulative (messaging includes the read-only tools, moderation includes messaging; <code dir="auto">config</code> stands alone; <code dir="auto">full</code> includes everything, making other scopes next to it redundant), and the union is enforced at tool dispatch — a tool outside the key’s scopes returns a clear error naming the tool and the key’s scope. Scopes of an existing key can be edited in its detail view:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Grants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">read-only</code></td>
+<td><code dir="auto">list_bots</code>, <code dir="auto">get_*</code>, <code dir="auto">list_chats</code> — nothing that changes Telegram state</td>
+</tr>
+<tr>
+<td><code dir="auto">messaging</code></td>
+<td>read-only + send/edit/forward/copy/pin/delete messages and media sends</td>
+</tr>
+<tr>
+<td><code dir="auto">moderation</code></td>
+<td>messaging + ban/unban/restrict/promote and chat settings</td>
+</tr>
+<tr>
+<td><code dir="auto">config</code></td>
+<td><code dir="auto">bot_config_get</code>/<code dir="auto">bot_config_update</code> only (combinable, e.g. <code dir="auto">messaging</code> + <code dir="auto">config</code>)</td>
+</tr>
+<tr>
+<td><code dir="auto">full</code></td>
+<td>every tool, including <code dir="auto">bot_config_get</code>/<code dir="auto">bot_config_update</code></td>
+</tr>
+</tbody>
+</table>
+<p><code dir="auto">bot_config_get</code> is deliberately not in read-only: it can read the webhook secret. Only the SHA-256 hash of each key is stored; the plaintext is shown once at creation and cannot be recovered later — a lost key is revoked and replaced.</p>
+<ul>
+<li><strong>The MCP key is NOT the bot_token.</strong> It is a separate, independent secret per user (a generated random token, stored hashed). bot_token authenticates the bot to Telegram (full Bot API access); the MCP key authenticates the agent to xbotz’s MCP server (only the tools below, bound to the key owner’s bots). If they were the same, the agent could bypass xbotz and talk to Telegram directly, and rotating one would force rotating the other.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="menus--mcp-and-webhook">Menus — <code dir="auto">/mcp</code> and <code dir="auto">/webhook</code></h2><a class="sl-anchor-link" href="#menus--mcp-and-webhook"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Menus — /mcp and /webhook”</span></a></div>
+<p>Both are standalone commands — the owner-level config surface:</p>
+<ul>
+<li><strong><code dir="auto">/mcp</code></strong> — the MCP-access owner switch, 🔑 API Keys (create keys by multi-selecting scopes + label, per-key detail summary with 🎯 Scopes and 🤖 Bots submenus, last-used/tool calls, enable/disable, revoke, and ☑ Select Mode with staged bulk enable/disable/revoke), the server endpoint, observability, rate-limit status, and the bot list with per-bot kill switches. Every key is shown once at creation.</li>
+<li><strong><code dir="auto">/webhook</code></strong> — the owner-level events webhook URL, HMAC secret (set via message input or regenerate), the master toggle, per-bot kill switches, and delivery/failure status. One URL for all the owner’s bots; the receiver routes by <code dir="auto">bot_id</code> from the envelope.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="what-works-for-a-bot--live-matrix-2026-12-11">What works for a bot — live matrix (2026-12-11)</h2><a class="sl-anchor-link" href="#what-works-for-a-bot--live-matrix-2026-12-11"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What works for a bot — live matrix (2026-12-11)”</span></a></div>
+<p>Telegram restricts some methods to user accounts. That is not an xbotz bug — the same call fails the same way in Kurigram. The matrix is the behaviour; the agent adapts to it.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Bot account</th>
+<th>UserBot</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">send_message</code></td>
+<td>works</td>
+<td>works</td>
+<td>verified live (message_id 241)</td>
+</tr>
+<tr>
+<td><code dir="auto">get_bot_info</code></td>
+<td>works</td>
+<td>works</td>
+<td></td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_info</code></td>
+<td>works</td>
+<td>works</td>
+<td></td>
+</tr>
+<tr>
+<td><code dir="auto">bot_config_get</code></td>
+<td>works</td>
+<td>works</td>
+<td>no Telegram call</td>
+</tr>
+<tr>
+<td><code dir="auto">bot_config_update</code></td>
+<td>untested</td>
+<td>untested</td>
+<td>write op, not live-tested yet</td>
+</tr>
+<tr>
+<td><code dir="auto">list_bots</code></td>
+<td>works</td>
+<td>works</td>
+<td>no Telegram call</td>
+</tr>
+<tr>
+<td><code dir="auto">list_chats</code></td>
+<td><code dir="auto">BOT_METHOD_INVALID</code></td>
+<td>works</td>
+<td><code dir="auto">messages.GetDialogs</code> is user-only per official Telegram</td>
+</tr>
+<tr>
+<td><code dir="auto">get_messages</code></td>
+<td>works</td>
+<td>works</td>
+<td>by message ID, bot-safe per Kurigram docs</td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_history</code></td>
+<td><code dir="auto">BOT_METHOD_INVALID</code></td>
+<td>works</td>
+<td><code dir="auto">messages.GetHistory</code> is user-only per official Telegram</td>
+</tr>
+<tr>
+<td>Message ops (<code dir="auto">edit_message_text</code>, <code dir="auto">edit_message_caption</code>, <code dir="auto">edit_message_reply_markup</code>, <code dir="auto">delete_messages</code>, <code dir="auto">forward_messages</code>, <code dir="auto">copy_message</code>, <code dir="auto">pin_chat_message</code>, <code dir="auto">unpin_chat_message</code>, <code dir="auto">get_chat_member</code>, <code dir="auto">get_chat_members_count</code>, <code dir="auto">send_chat_action</code>)</td>
+<td>works</td>
+<td>works</td>
+<td>verified live 2026-12-12 (edit/pin/unpin/forward/copy/member/count/action/delete)</td>
+</tr>
+<tr>
+<td>Media sends (<code dir="auto">send_photo</code> … <code dir="auto">send_dice</code>)</td>
+<td>works</td>
+<td>works</td>
+<td>verified live 2026-12-12; media by URL/file_id only</td>
+</tr>
+<tr>
+<td>Moderation (<code dir="auto">ban_chat_member</code> … <code dir="auto">delete_chat_photo</code>)</td>
+<td>works with admin rights</td>
+<td>works with admin rights</td>
+<td>verified live 2026-12-12 (description/permissions/unban; ban/restrict/promote refused <code dir="auto">USER_ADMIN_INVALID</code> because every member is admin — the refusal surfaces intact)</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h2"><h2 id="errors-are-signals">Errors are signals</h2><a class="sl-anchor-link" href="#errors-are-signals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Errors are signals”</span></a></div>
+<p>A Telegram RPC error is surfaced to the agent as an <code dir="auto">is_error</code> result carrying the Telegram message, e.g.:</p>
+<div class="expressive-code"><link rel="stylesheet" href="/xbotz-agent/_astro/ec.v4551.css"><script type="module" src="/xbotz-agent/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="plaintext"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">Error executing tool list_chats: Telegram says: [400 BOT_METHOD_INVALID] - The specified method cannot be used by bots. (caused by "messages.GetDialogs")</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="Error executing tool list_chats: Telegram says: [400 BOT_METHOD_INVALID] - The specified method cannot be used by bots. (caused by &#x22;messages.GetDialogs&#x22;)"><div></div></button></div></figure></div>
+<p>The agent learns from the error that the controlled bot does not support that method. Do not “fix” a <code dir="auto">BOT_METHOD_INVALID</code> by working around it inside the tool — the method is user-only per official Telegram, and the error is the correct answer. The Telegram error text is preserved end to end, not flattened into a generic tool failure.</p>
+<p><strong>FloodWait is the agent’s to handle.</strong> When a method called from MCP hits <code dir="auto">FloodWait</code>/<code dir="auto">FloodPremiumWait</code>, xbotz does not sleep-and-retry server-side; the exception surfaces immediately as the tool error, carrying the wait seconds (<code dir="auto">[420 FLOOD_WAIT_X] Please wait 87 seconds...</code>). The agent owns retry timing — it knows whether the call is worth re-issuing after the wait. Over-long text still becomes a document attachment, as in normal bot use.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="rate-limit--token-bucket-per-user">Rate limit — token bucket per user</h2><a class="sl-anchor-link" href="#rate-limit--token-bucket-per-user"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Rate limit — token bucket per user”</span></a></div>
+<p>Each user has a token bucket, shared across all of their bots <strong>and all of their keys</strong> (a scoped key is not a way around the limit). Defaults: <strong>burst 60, refill 1 token/second</strong> — up to 60 requests at once, sustained 60/minute. It is not a rigid 1-per-second cap: an idle bucket refills to full (never above burst), so bursts after quiet periods pass; only sustained traffic above the refill rate is throttled.</p>
+<ul>
+<li><strong>Defaults</strong> can be raised by the server operator; a change applies live, no restart. Pace by the response headers below rather than assuming a fixed rate.</li>
+<li><strong>Every authenticated response</strong> carries <code dir="auto">X-RateLimit-Limit</code> (burst capacity) and <code dir="auto">X-RateLimit-Remaining</code> (tokens left), so the agent can pace itself.</li>
+<li><strong>Empty bucket → HTTP 429</strong> with a <code dir="auto">Retry-After</code> header (seconds until the next token) and a JSON body carrying <code dir="auto">retry_after</code>. The agent owns retry timing, same as FloodWait.</li>
+<li>Every authenticated HTTP request consumes a token, including MCP <code dir="auto">initialize</code>/<code dir="auto">tools/list</code> — the burst absorbs normal session setup. There is no per-IP limit, no per-tool weighting, and no bypass; ask the operator to raise the limit if a key legitimately needs more.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="observability--what-the-mcp-menu-shows">Observability — what the <code dir="auto">/mcp</code> menu shows</h2><a class="sl-anchor-link" href="#observability--what-the-mcp-menu-shows"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Observability — what the /mcp menu shows”</span></a></div>
+<ul>
+<li><strong>Last used</strong> — when a key last authenticated, tracked <strong>per key</strong>. Recorded in batches (at most once per 5 minutes), not per request.</li>
+<li><strong>Tool calls</strong> — cumulative per-tool counters per key. The main menu aggregates all keys; the API Keys submenu shows each key’s own total/top tools.</li>
+<li><strong>Rate limit</strong> — configured rate, burst, tokens remaining, and the owner’s 429 count.</li>
+<li><strong>Audit log</strong> — key create/revoke/scope edits and kill-switch toggles are logged server-side, never with key material.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="how-the-agent-works-with-a-bot">How the agent works with a bot</h2><a class="sl-anchor-link" href="#how-the-agent-works-with-a-bot"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “How the agent works with a bot”</span></a></div>
+<p>Because a bot cannot enumerate dialogs or history, the agent learns chats and messages from the <a href="/xbotz-agent/docs/mcp/webhook/">events webhook</a>: every incoming message arrives as a full Message JSON carrying <code dir="auto">chat_id</code> + <code dir="auto">message_id</code>. The agent then acts on those known IDs through the bot-safe MCP tools (<code dir="auto">send_message</code>, <code dir="auto">get_chat_info</code>). Enumeration (<code dir="auto">list_chats</code>, <code dir="auto">get_messages</code>) is a UserBot capability.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="tools">Tools</h2><a class="sl-anchor-link" href="#tools"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Tools”</span></a></div>
+<p>No tool per field — one generic representative for config, so adding a field never needs a new tool.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">send_message(chat_id, text, bot_id, reply_to_message_id)</code></td>
+<td>Send a message (over-long text becomes a .txt document).</td>
+</tr>
+<tr>
+<td><code dir="auto">get_messages(chat_id, message_ids, bot_id)</code></td>
+<td>Fetch specific messages by ID.</td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_history(chat_id, limit, bot_id)</code></td>
+<td>Read recent messages (UserBot; bots get BOT_METHOD_INVALID).</td>
+</tr>
+<tr>
+<td><code dir="auto">list_chats(bot_id)</code></td>
+<td>List chats the bot is in.</td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_info(chat_id, bot_id)</code></td>
+<td>Info about a chat.</td>
+</tr>
+<tr>
+<td><code dir="auto">get_bot_info(bot_id)</code></td>
+<td>Info about one of the user’s bots, including webhook status (enabled, URL set?, consecutive failures, last error).</td>
+</tr>
+<tr>
+<td><code dir="auto">list_bots()</code></td>
+<td>List all bots the key owner owns (bot_id, username, MCP-enabled, connected).</td>
+</tr>
+<tr>
+<td><code dir="auto">bot_config_get(field_name, bot_id)</code></td>
+<td>Read one config field by name.</td>
+</tr>
+<tr>
+<td><code dir="auto">bot_config_update(field_name, value, bot_id)</code></td>
+<td>Update one config field by name.</td>
+</tr>
+<tr>
+<td><code dir="auto">edit_message_text(chat_id, message_id, text, bot_id)</code></td>
+<td>Edit a message the bot sent.</td>
+</tr>
+<tr>
+<td><code dir="auto">edit_message_caption(chat_id, message_id, caption, bot_id)</code></td>
+<td>Edit a media caption.</td>
+</tr>
+<tr>
+<td><code dir="auto">edit_message_reply_markup(chat_id, message_id, reply_markup, bot_id)</code></td>
+<td>Replace/remove inline keyboard (webhook JSON shape).</td>
+</tr>
+<tr>
+<td><code dir="auto">delete_messages(chat_id, message_ids, bot_id)</code></td>
+<td>Delete one or more messages.</td>
+</tr>
+<tr>
+<td><code dir="auto">forward_messages(chat_id, from_chat_id, message_ids, bot_id)</code></td>
+<td>Forward with header.</td>
+</tr>
+<tr>
+<td><code dir="auto">copy_message(chat_id, from_chat_id, message_id, caption, bot_id)</code></td>
+<td>Copy without header.</td>
+</tr>
+<tr>
+<td><code dir="auto">pin_chat_message(chat_id, message_id, disable_notification, bot_id)</code></td>
+<td>Pin a message.</td>
+</tr>
+<tr>
+<td><code dir="auto">unpin_chat_message(chat_id, message_id, bot_id)</code></td>
+<td>Unpin (0 = most recent).</td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_member(chat_id, user_id, bot_id)</code></td>
+<td>Member status/permissions.</td>
+</tr>
+<tr>
+<td><code dir="auto">get_chat_members_count(chat_id, bot_id)</code></td>
+<td>Member count.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_chat_action(chat_id, action, bot_id)</code></td>
+<td>Typing/upload indicator (ChatAction name).</td>
+</tr>
+<tr>
+<td><code dir="auto">send_photo(chat_id, photo, caption, bot_id)</code></td>
+<td>Send a photo by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_document(chat_id, document, caption, file_name, bot_id)</code></td>
+<td>Send a document by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_video(chat_id, video, caption, bot_id)</code></td>
+<td>Send a video by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_audio(chat_id, audio, caption, performer, title, bot_id)</code></td>
+<td>Send audio by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_animation(chat_id, animation, caption, bot_id)</code></td>
+<td>Send an animation/GIF by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_voice(chat_id, voice, caption, bot_id)</code></td>
+<td>Send a voice message by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_video_note(chat_id, video_note, bot_id)</code></td>
+<td>Send a video note by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_sticker(chat_id, sticker, bot_id)</code></td>
+<td>Send a sticker by URL/file_id.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_poll(chat_id, question, options, is_anonymous, allows_multiple_answers, bot_id)</code></td>
+<td>Send a poll.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_location(chat_id, latitude, longitude, bot_id)</code></td>
+<td>Send a location.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_venue(chat_id, latitude, longitude, title, address, bot_id)</code></td>
+<td>Send a venue.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_contact(chat_id, phone_number, first_name, last_name, bot_id)</code></td>
+<td>Send a contact card.</td>
+</tr>
+<tr>
+<td><code dir="auto">send_dice(chat_id, emoji, bot_id)</code></td>
+<td>Send a dice (🎲 default).</td>
+</tr>
+<tr>
+<td><code dir="auto">ban_chat_member(chat_id, user_id, until_ts, revoke_messages, bot_id)</code></td>
+<td>Ban a member (admin).</td>
+</tr>
+<tr>
+<td><code dir="auto">unban_chat_member(chat_id, user_id, bot_id)</code></td>
+<td>Unban a member (admin).</td>
+</tr>
+<tr>
+<td><code dir="auto">restrict_chat_member(chat_id, user_id, permissions, until_ts, bot_id)</code></td>
+<td>Restrict a member (admin; permissions = ChatPermissions fields).</td>
+</tr>
+<tr>
+<td><code dir="auto">promote_chat_member(chat_id, user_id, privileges, bot_id)</code></td>
+<td>Promote/demote admin (privileges = ChatAdministratorRights fields).</td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_title(chat_id, title, bot_id)</code></td>
+<td>Set chat title (admin).</td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_description(chat_id, description, bot_id)</code></td>
+<td>Set chat description (admin).</td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_photo(chat_id, photo, bot_id)</code></td>
+<td>Set chat photo by URL/file_id (admin).</td>
+</tr>
+<tr>
+<td><code dir="auto">set_chat_permissions(chat_id, permissions, bot_id)</code></td>
+<td>Set default member permissions (admin).</td>
+</tr>
+<tr>
+<td><code dir="auto">delete_chat_photo(chat_id, bot_id)</code></td>
+<td>Delete chat photo (admin).</td>
+</tr>
+</tbody>
+</table>
+<p><code dir="auto">chat_id</code> is a destination, not an identity — the bot can only act in chats it already participates in, so it is safe as a parameter. <code dir="auto">bot_id</code> is the selector: it picks which of the key owner’s bots a call drives, and is ownership-checked per call.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="transport">Transport</h2><a class="sl-anchor-link" href="#transport"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Transport”</span></a></div>
+<ul>
+<li><strong>Transport:</strong> streamable HTTP at <code dir="auto">/mcp</code> with <code dir="auto">Authorization: Bearer &#x3C;key></code>.</li>
+<li><strong>What MCP does NOT do:</strong> it does not push new-message events. That is the <a href="/xbotz-agent/docs/mcp/webhook/">events webhook</a>. MCP notifications cover only resource/capability changes.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="media-sends">Media sends</h2><a class="sl-anchor-link" href="#media-sends"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Media sends”</span></a></div>
+<p>Media tools take an http(s) URL or a Telegram <code dir="auto">file_id</code> — never file bytes
+(MCP is JSON; base64 through an agent cannot carry large files). The server streams the URL from its source to Telegram; it does not download the file first. The guard: the host must resolve exclusively
+to public IPs — loopback, link-local/cloud-metadata, RFC1918 and
+CGNAT/tailnet are refused, so no URL can point at local or server-internal addresses. URL credentials are refused.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="moderation">Moderation</h2><a class="sl-anchor-link" href="#moderation"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Moderation”</span></a></div>
+<p><code dir="auto">ban_chat_member</code>, <code dir="auto">unban_chat_member</code>, <code dir="auto">restrict_chat_member</code>,
+<code dir="auto">promote_chat_member</code>, <code dir="auto">set_chat_title</code>, <code dir="auto">set_chat_description</code>,
+<code dir="auto">set_chat_photo</code>, <code dir="auto">set_chat_permissions</code>, <code dir="auto">delete_chat_photo</code> — 42 tools
+total. The bot needs the matching admin rights in that chat
+(<code dir="auto">can_restrict_members</code> for ban/restrict/permissions,
+<code dir="auto">can_promote_members</code> for promote, <code dir="auto">can_change_info</code> for
+title/description/photo); Telegram’s refusal surfaces as the tool error.
+<code dir="auto">permissions</code>/<code dir="auto">privileges</code> are dicts of Kurigram <code dir="auto">ChatPermissions</code> /
+<code dir="auto">ChatAdministratorRights</code> field names, validated before use.
+<code dir="auto">set_chat_photo</code> takes URL/file_id under the same media guard.</p> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links print:hidden astro-u2l5gyhi" dir="ltr"> <a href="/xbotz-agent/skill/" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-u2l5gyhi"> Previous <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Skill</span> </span> </a> <a href="/xbotz-agent/docs/mcp/config/" rel="next" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-u2l5gyhi"> Next <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Bot Config</span> </span> </a> </div>   </footer>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
