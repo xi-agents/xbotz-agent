@@ -2,21 +2,22 @@
 
 Reference receiving side for the xbotz owner **events webhook**: a
 Cloudflare Worker buffers pushed Telegram events in D1 and pushes them
-over an outbound WebSocket to a small Node consumer on the agent box,
-which spools them durably for the agent. No polling anywhere, and the
-agent box needs no inbound port or public URL.
+over an outbound WebSocket to a small Node consumer on your agent's
+host, which spools them durably for the agent. No polling anywhere,
+and the agent host needs no inbound port or public URL.
 
 ```text
-xbotz forwarder ──POST /events (HMAC)──▶ CF Worker ──▶ D1 (events, cursor)
+xbotz ──POST /events (HMAC)──▶ CF Worker ──▶ D1 (events, cursor)
                                               │ WebSocket push
-agent box: consumer (outbound WSS) ──▶ spool JSONL (fsync) ──▶ hook wake ──▶ agent
+agent host: consumer (outbound WSS) ──▶ spool JSONL (fsync) ──▶ hook wake ──▶ agent
                                               └── ack only after spool fsync
 ```
 
-This directory is the in-repo home of the receiver (monorepo-style,
-beside the server it receives from). It is a deployment of the contract
-in [`docs/architecture/events-receiver.md`](../docs/architecture/events-receiver.md);
-xbotz itself only POSTs to the owner's `events_webhook_url`.
+This is a standalone reference implementation you deploy yourself —
+it is not part of the xbotz server. It implements the receiver
+contract in [`docs/architecture/events-receiver.md`](../docs/architecture/events-receiver.md); xbotz itself only POSTs
+to the owner's `events_webhook_url`. Any HTTPS endpoint that
+verifies the HMAC signature and answers `200` fast can replace it.
 
 ## Layout
 
@@ -97,7 +98,7 @@ npm run worker:deploy
 
 Then, in xbotz (owner `/webhook` menu), set `events_webhook_url` to
 `https://<worker-host>/events` and `events_webhook_secret` to the same
-value as `XBOTZ_EVENTS_SECRET`. The forwarder times out at 5s and
+value as `XBOTZ_EVENTS_SECRET`. xbotz times out at 5s and
 disables the webhook after 5 consecutive non-2xx responses — the
 Worker answers as soon as the row is in D1, so this stays fast.
 

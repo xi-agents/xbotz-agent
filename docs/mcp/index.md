@@ -6,6 +6,29 @@ title: 'MCP — Agent Control of Telegram Bots'
 
 xbotz exposes an MCP (Model Context Protocol) server so an agent can control the owner's Telegram bots — send and read messages, list chats, and update webhook config — without holding the MTProto session. The webhook is the ears (push); MCP is the hands (control). Together they give the agent the same effective control as holding the account.
 
+## Connect
+
+The endpoint is streamable HTTP at `/mcp` on your xbotz server's host — the full URL is shown in the `/mcp` menu in the bot:
+
+```text
+https://<your-xbotz-host>/mcp
+```
+
+Authenticate every request with the API key from the `/mcp` menu (🔑 API Keys) as a bearer token. Example client configuration (any MCP client that supports streamable HTTP + headers):
+
+```json
+{
+  "mcpServers": {
+    "xbotz": {
+      "url": "https://<your-xbotz-host>/mcp",
+      "headers": { "Authorization": "Bearer <your-api-key>" }
+    }
+  }
+}
+```
+
+Keep the key in your client's secret store, never in a committed config file. First call after connecting: `list_bots` — it proves the key, the endpoint, and which bots the key may drive.
+
 ## Naming — tools mirror Kurigram
 
 Tool names are the same as the Kurigram Client method names, so using MCP is calling the same function you would call in Kurigram code. This is deliberate: anyone who knows Pyrogram/Kurigram already knows the MCP surface.
@@ -62,7 +85,7 @@ Each user creates **API keys** — one per agent/use-case — in the `/mcp` menu
 
 - The server authenticates the key on every request (`Authorization: Bearer <key>`) and resolves it server-side to exactly one user plus that key's scope and optional bot allowlist.
 - Every tool except `list_bots` takes a `bot_id` selector: the agent picks one of the key owner's bots per call. The selector is ownership-checked per call — a caller can never drive a bot another user owns. A key may additionally carry a **bot allowlist**: bots outside it are "unknown" to that key, and `list_bots` only lists allowed bots.
-- **Missing or unknown `bot_id` is an error listing the available bots** — never a guess, never a fan-out. A user with exactly one (allowed) bot needs no selector. `list_bots` is the discovery tool (bot_id, username if present, MCP-enabled, connected).
+- **Always pass `bot_id` explicitly** — even when the key can drive only one bot. There is no default bot and no fan-out: one call, one bot. Missing or unknown `bot_id` is an error listing the available bots, never a guess. `list_bots` is the discovery tool (bot_id, username if present, MCP-enabled, connected).
 - **Per-bot kill switch:** each bot has a switch in the `/mcp` menu (a bot never toggled is enabled). A bot whose switch is off cannot be driven by any of the owner's keys — the call errors naming the disabled bot, not a blind 401. The owner switch (**MCP access** in the `/mcp` menu header) disables **all** of the user's keys at once; each key also has its own enable/disable and can be revoked individually without touching the others.
 
 ### Scopes
@@ -136,7 +159,7 @@ Each user has a token bucket, shared across all of their bots **and all of their
 
 ## How the agent works with a bot
 
-Because a bot cannot enumerate dialogs or history, the agent learns chats and messages from the [events webhook](/mcp/webhook): every incoming message arrives as a full Message JSON carrying `chat_id` + `message_id`. The agent then acts on those known IDs through the bot-safe MCP tools (`send_message`, `get_chat_info`). Enumeration (`list_chats`, `get_messages`) is a UserBot capability.
+Because a bot cannot enumerate dialogs or history, the agent learns chats and messages from the [events webhook](/mcp/webhook): every incoming message arrives as a full Message JSON carrying `chat_id` + `message_id`. The agent then acts on those known IDs through the bot-safe MCP tools (`send_message`, `get_chat_info`). Enumerating dialogs and history (`list_chats`, `get_chat_history`) is a UserBot capability; fetching specific messages by ID (`get_messages`) works for bot accounts too (see the matrix above).
 
 ## Tools
 

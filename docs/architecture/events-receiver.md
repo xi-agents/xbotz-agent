@@ -8,7 +8,7 @@ xbotz only POSTs to `events_webhook_url`; the ready-to-use reference
 receiver lives in this repo at
 [`events-receiver/`](https://github.com/xi-agents/xbotz-agent/tree/main/events-receiver)
 — a Cloudflare Worker (D1 buffer + WebSocket push) plus a Node spool
-consumer for the agent box, with wrangler config, D1 migrations, and a
+consumer for the agent host, with wrangler config, D1 migrations, and a
 systemd unit template. See its README for deploy/run instructions.
 
 ## Contract the receiver must honor
@@ -66,7 +66,7 @@ xbotz --POST /events--> Cloudflare Worker
   -> hook wakes the agent from the local spool (same as above)
 ```
 
-- The host dials out, so no inbound port or public URL on the agent box.
+- The host dials out, so no inbound port or public URL on the agent host.
 - Ack-after-fsync + cursor replay gives at-least-once delivery across
   host restarts/redeploys; dedup by `event_id` absorbs replays
   (`event_id` is UNIQUE in D1 and the consumer dedupes against its spool).

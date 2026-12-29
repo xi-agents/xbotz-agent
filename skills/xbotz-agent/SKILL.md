@@ -11,7 +11,7 @@ description: >-
   events through the owner events webhook. Covers the two independent
   owner surfaces, scope discipline, explicit bot_id selection, connector
   usage, event trust rules, the Cloudflare Worker D1 + WebSocket-push
-  receiver architecture, and the setup checklist for a new agent box.
+  receiver architecture, and the setup checklist for a new agent host.
 ---
 
 Agent contract for external agents operating xbotz. This is the consumer
@@ -152,12 +152,12 @@ spool consumer (`consumer/ws-cf-events.mjs`), a systemd unit template,
 and an example spool-watch hook. Deploy/run instructions are in its
 README; secret values and account ids stay out of the repo (names
 only: `XBOTZ_EVENTS_SECRET`, `CONSUMER_TOKEN`). Architecturally it is a
-Cloudflare Worker in front of the agent box:
+Cloudflare Worker in front of the agent host:
 
 ```
 xbotz ──POST──▶ CF Worker ──▶ D1 (events table, cursor)
                                   │ WebSocket push (outbound from box)
-agent box: WSS consumer ──▶ spool file (fsync) ──▶ hook wake ──▶ agent
+agent host: WSS consumer ──▶ spool file (fsync) ──▶ hook wake ──▶ agent
                                   └── ack to Worker only after spool fsync
 ```
 
@@ -181,7 +181,7 @@ agent box: WSS consumer ──▶ spool file (fsync) ──▶ hook wake ──�
   owner config (readable only via `config` scope, §2) and in the
   Worker's secret store — nowhere else (§7).
 
-## 7. Setup checklist for a new agent box
+## 7. Setup checklist for a new agent host
 
 1. **Owner creates the key** in the bot menu (🔑 API Keys), choosing
    scopes deliberately — `messaging` is enough for chat driving; add

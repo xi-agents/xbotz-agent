@@ -5,7 +5,6 @@ the `xbotz-agent` skill, MCP + events-webhook docs, and the reference
 events receiver (Cloudflare Worker D1 + WebSocket push + Node consumer).
 
 Auto-synced from upstream — do not edit here.
-See `SYNCED_FROM` for the source SHA.
 
 - Skill: `skills/xbotz-agent/SKILL.md`
 - MCP docs: `docs/mcp/`

@@ -13,7 +13,7 @@ Owner-level fields (one config per user):
 | Field | Type | Description |
 |-------|------|-------------|
 | `events_webhook_url` | string, optional | Receiver URL. Empty = no push. |
-| `events_webhook_secret` | string, optional | HMAC/bearer secret; the receiver verifies the push. |
+| `events_webhook_secret` | string, optional | HMAC signing secret (not a bearer token — it is never sent; xbotz signs each push with it and the receiver verifies the signature). |
 | `events_webhook_enabled` | boolean, default `true` when the URL is set | Forwarding happens only when the URL is set AND this is `true`. The guard flips it to `false` after N consecutive failures; the agent re-enables it via MCP (or the owner via the `/webhook` menu). |
 | per-bot switches (menu only) | on/off per bot | Managed in the `/webhook` menu, not via MCP config. A bot never toggled is enabled. |
 | failure counter (status) | integer | Consecutive delivery failures, shown in the `/webhook` menu and `get_bot_info`. |
@@ -65,7 +65,7 @@ JSON — envelope + full Message. The envelope is the stable, minimal contract (
 - The envelope fields are the stable contract; the `message` object is the detail and may carry fields beyond the envelope.
 - The payload carries the message, so the agent can act without fetching it again.
 - Only messages for now: only Message objects are forwarded. Other Telegram Update types (callback_query, inline_query, edited_message, channel_post) are not forwarded yet.
-- **Auth:** HMAC signature over the payload using `events_webhook_secret` (header). The receiver verifies before waking anything.
+- **Auth:** HMAC-SHA256 signature over the raw body, keyed with `events_webhook_secret`, sent as `X-Xbotz-Signature: sha256=<hex>`. The secret itself is never transmitted and there is no `Authorization` header on the push — it is not a bearer token. (The reference receiver's `CONSUMER_TOKEN` bearer is a separate credential, only between its Worker and its consumer.) The receiver verifies the signature before waking anything.
 - **Delivery:** at-least-once is acceptable; the receiver deduplicates by `event_id` / `message_id`. No retry on the POST — if the receiver is briefly down, events may be lost, but the agent can pull history via MCP.
 
 ## Thin guard — disable after N consecutive failures
@@ -88,6 +88,6 @@ A receiver is any HTTPS endpoint that verifies the HMAC signature, deduplicates 
 - Header `X-Xbotz-Signature: sha256=<hex>` — HMAC-SHA256 of the **raw body bytes**, keyed with `events_webhook_secret`
 - Body: the envelope above
 
-A ready-to-use reference implementation lives in this repo at **[`events-receiver/`](https://github.com/xi-agents/xbotz-agent/tree/main/events-receiver)** — a Cloudflare Worker (HMAC verify, D1 buffer with `event_id` dedup, WebSocket push) plus a Node consumer on the agent box that spools events (fsync) and acks by cursor, with a systemd unit template. Set the same secret in the `/webhook` menu and in the Worker's secret store, then set `events_webhook_url` to the Worker's `/events` URL.
+A ready-to-use reference implementation lives in this repo at **[`events-receiver/`](https://github.com/xi-agents/xbotz-agent/tree/main/events-receiver)** — a Cloudflare Worker (HMAC verify, D1 buffer with `event_id` dedup, WebSocket push) plus a Node consumer on the agent host that spools events (fsync) and acks by cursor, with a systemd unit template. Set the same secret in the `/webhook` menu and in the Worker's secret store, then set `events_webhook_url` to the Worker's `/events` URL.
 
 See also: [Events Receiver](/architecture/events-receiver).
