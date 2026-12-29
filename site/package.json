@@ -1,0 +1,1 @@
+{"name":"xbotz-agent-docs","private":true,"type":"module","scripts":{"prepare-content":"node scripts/prepare-content.mjs","build":"node scripts/prepare-content.mjs && astro build"},"dependencies":{"@astrojs/starlight":"^0.37.0","astro":"^5.0.0"}}

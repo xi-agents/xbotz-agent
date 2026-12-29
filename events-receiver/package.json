@@ -1,0 +1,21 @@
+{
+  "description": "Reference receiver for the xbotz owner events webhook: Cloudflare Worker (D1 buffer + WebSocket push) and Node spool consumer",
+  "devDependencies": {
+    "wrangler": "^4.165.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "xbotz-events-receiver",
+  "private": true,
+  "scripts": {
+    "check": "node --check worker/src/index.js && node --check consumer/ws-cf-events.mjs",
+    "consumer": "node consumer/ws-cf-events.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply xbotz-events --local --config worker/wrangler.jsonc",
+    "db:migrate:remote": "wrangler d1 migrations apply xbotz-events --remote --config worker/wrangler.jsonc",
+    "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc",
+    "worker:dev": "wrangler dev --config worker/wrangler.jsonc"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

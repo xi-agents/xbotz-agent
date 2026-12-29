@@ -1,0 +1,26 @@
+{
+  // xbotz events receiver Worker (D1 buffer + WebSocket push).
+  // Replace database_id with the id printed by `wrangler d1 create
+  // xbotz-events` in your own account — account-specific ids and all
+  // secret values stay out of git (see ../README.md).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xbotz-events-receiver",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "xbotz-events",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "EventHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EventHub"] }]
+  // Secrets (never in this file):
+  //   wrangler secret put XBOTZ_EVENTS_SECRET   # = events_webhook_secret in xbotz
+  //   wrangler secret put CONSUMER_TOKEN        # Bearer token for /listen + /ack
+}

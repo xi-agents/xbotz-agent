@@ -1,0 +1,36 @@
+# xbotz-events-receiver.service — xbotz events receiver via CF Worker WSS
+#
+# Listens to the Cloudflare Worker (D1 buffer) over an outbound WebSocket
+# held open AgentPeerChat-style; the Worker pushes events, this unit
+# spools them durably. It does NOT receive directly from the xbotz
+# server and does NOT poll. No LLM, no agent.
+#
+# Install (user unit):
+#   cp consumer/xbotz-events-receiver.service ~/.config/systemd/user/
+#   # edit the paths/URL below, then:
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now xbotz-events-receiver.service
+#
+# The consumer token comes from a 0600 env-style file outside the repo
+# (CONSUMER_TOKEN=<value> or a bare value); never put it in this unit.
+[Unit]
+Description=xbotz events receiver (CF Worker D1 websocket push, not direct xbotz)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment=XBOTZ_EVENTS_WS_URL=wss://REPLACE_WITH_WORKER_HOST/listen
+Environment=XBOTZ_EVENTS_TOKEN_FILE=%h/.config/secrets/xbotz-events.env
+# Optional: state dir override (default ~/.local/state/xbotz-events)
+#Environment=XBOTZ_EVENTS_STATE_DIR=%h/.local/state/xbotz-events
+# Optional: egress proxy, if the host requires one for outbound WSS
+#Environment=NODE_USE_ENV_PROXY=1
+#Environment=https_proxy=http://REPLACE_WITH_PROXY_HOST:3128
+#Environment=http_proxy=http://REPLACE_WITH_PROXY_HOST:3128
+ExecStart=/usr/bin/node %h/xbotz/events-receiver/consumer/ws-cf-events.mjs
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

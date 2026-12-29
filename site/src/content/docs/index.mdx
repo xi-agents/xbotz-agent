@@ -1,0 +1,23 @@
+---
+title: xbotz-agent
+description: Skill, MCP and events-webhook docs for external agents driving a running xbotz server.
+template: splash
+hero:
+  tagline: Drive a running xbotz server from your own agent — MCP for control, events webhook for push. No MTProto session, no polling.
+  actions:
+    - text: Read the skill
+      link: /xbotz-agent/skill/
+      icon: right-arrow
+    - text: MCP overview
+      link: /xbotz-agent/docs/mcp/
+      variant: minimal
+---
+
+## What's here
+
+- **Skill** — `skills/xbotz-agent/SKILL.md`, the agent-facing playbook.
+- **MCP** — 42 tools mirroring Kurigram method names, multi-key scopes.
+- **Events webhook** — owner-level push of incoming Telegram events, HMAC-signed.
+- **Reference receiver** — Cloudflare Worker + D1 + WebSocket push + Node consumer in `events-receiver/`.
+
+Auto-synced from upstream; do not edit here.
